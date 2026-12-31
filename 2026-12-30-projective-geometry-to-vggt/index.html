@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Projective Geometry to VGGT</title>
+<style>
+:root{--paper:#fbfaf6;--ink:#192f38;--accent:#006e6d;--rule:#d8dfd9;--wide:1100px;--text:820px}
+*{box-sizing:border-box}
+html{scroll-padding-top:2rem}
+body{margin:0;background:var(--paper);color:var(--ink);font:clamp(1rem,.85rem + .32vw,1.125rem)/1.65 Georgia,'Times New Roman',serif}
+main{margin:auto;max-width:calc(var(--wide) + 72px);padding:clamp(36px,5.6vw,90px) 36px 110px}
+article>*{margin:1.15em auto;overflow-wrap:anywhere}
+article>:is(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,hr,pre){max-width:var(--text)}
+article>p:has(>:is(atlas-scene,scene-figure),>img:only-child){max-width:var(--wide)}
+article>.equation{max-width:min(800px,var(--text))}
+article>table{width:fit-content;max-width:min(100%,900px)}
+article>:first-child{margin-top:0}
+article>:last-child{margin-bottom:0}
+.equation{overflow-x:auto;overflow-wrap:normal;padding:.45em 0}
+.equation .katex-display{margin:0 auto;width:max-content;min-width:100%}
+article .katex{font-size:1.08em}
+article .katex-display>.katex{font-size:1.21em}
+h1,h2,h3,h4{font-weight:normal;line-height:1.12;letter-spacing:-.036em;text-wrap:balance}
+h1{font-size:clamp(2.125rem,4.3vw,3.5rem);margin-bottom:.38em;line-height:1.02;letter-spacing:-.05em}
+h1:before{display:block;content:var(--kicker,none);font:600 12px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:1.7em}
+h1+p{margin-top:0;font-size:1.2em;line-height:1.48;color:#415960}
+h2{font-size:clamp(1.625rem,2.7vw,2.125rem);margin-top:1.9em;margin-bottom:.58em}
+h3{font-size:1.4em;margin-bottom:.5em}
+h2+p,h3+p{margin-top:0}
+a{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:#143847}
+/* External links leave the page (↗). Bookmarks stay on it (dotted underline, ↓). */
+article a[href^="http"]:after,article a[href^="#"]:not(.note-ref a,.sidenote>a):after{display:inline-block;margin-left:.2em;font:600 .68em/1 system-ui,sans-serif;vertical-align:.25em}
+article a[href^="http"]:after{content:'\2197\FE0E'}
+article a[href^="#"]:not(.note-ref a,.sidenote>a){text-decoration-style:dotted}
+article a[href^="#"]:not(.note-ref a,.sidenote>a):after{content:'\2193\FE0E'}
+article a[href^="#"].up:not(.note-ref a,.sidenote>a):after{content:'\2191\FE0E'}
+.note-ref{line-height:0}
+.note-ref a,.sidenote>a{font:600 12px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent)}
+.note-ref a{padding:2px 4px}
+.sidenote{display:flex;gap:10px;align-items:baseline;color:#455b60;font:15px/1.48 Georgia,serif;scroll-margin:3em}
+.sidenote em{color:var(--ink)}
+/* A link that ends a note is its citation and gets a line of its own. Links inside a sentence stay inline. */
+.sidenote>span>a.cite{display:block;font:13px/1.45 system-ui,sans-serif}
+.sidenote>span>a.cite:not(:only-child){margin-top:6px}
+.sidenote:target,.note-ref:focus-within+.sidenote{border-color:var(--accent);color:var(--ink)}
+@media(min-width:1240px){
+  .sidenote{--w:min(206px,50vw - 468px);position:relative;top:-.3rem;float:right;clear:right;width:var(--w);margin:0 calc(-34px - var(--w)) 18px 0;border-top:1px solid #a4c4bd;padding-top:10px}
+  /* Wide blocks reach into the margin, so they start below any note still running beside the text. */
+  article>:is(figure:not(.compact),p:has(>:is(atlas-scene,scene-figure))){clear:right}
+}
+@media(max-width:1239px){
+  .sidenote{margin:14px 0 0 1em;padding:2px 0 2px 14px;border-left:2px solid #a4c4bd;max-width:32em}
+}
+::selection{background:#cde8df}
+p,li{ text-wrap:pretty }
+strong{font-weight:600}
+ul,ol{padding-left:1.4em}
+li+li{margin-top:.35em}
+blockquote{margin-block:1.65em;border-left:3px solid var(--accent);padding-left:1em;color:#415960}
+hr{border:none;border-top:1px solid var(--rule);margin:3em auto}
+code,pre{font: .82em/1.65 ui-monospace,Menlo,monospace;background:#edf0ec;border-radius:4px}
+code{padding:.13em .25em}
+pre,table{display:block;overflow-x:auto}
+pre{border-radius:10px;padding:1.3em}
+pre code{font-size:inherit;padding:0}
+table{font: .8em/1.55 system-ui,sans-serif;border-collapse:collapse}
+th,td{padding:.5em 1em;border-bottom:1px solid var(--rule);text-align:left}
+img,video{max-width:100%;height:auto;border-radius:10px;vertical-align:middle}
+article>:is(atlas-scene,scene-figure),article>p:has(>:is(atlas-scene,scene-figure)){margin:clamp(26px,3.2vw,45px) auto;overflow-wrap:normal}
+atlas-scene,scene-figure{display:block;border-block:1px solid var(--rule);padding:16px 0 12px;scroll-margin-top:8px}
+:is(atlas-scene,scene-figure):not(:defined){min-height:420px}
+/* Reserve equal margins for the contents and sidenotes, even beside wide figures. */
+.toc{display:none}
+@media(min-width:1440px){
+  body:has(>.toc){
+    --toc-width:clamp(204px,30vw - 228px,268px);
+    --toc-gap:48px;
+    --wide:min(1100px,100vw - 2 * (24px + var(--toc-width) + var(--toc-gap)));
+    --text:min(820px,50vw)
+  }
+  .toc{display:block;position:fixed;top:clamp(36px,5.6vw,90px);right:calc(50vw + var(--wide)/2 + var(--toc-gap));width:var(--toc-width);max-height:calc(100vh - clamp(36px,5.6vw,90px) - 24px);overflow-y:auto;font:13px/1.35 system-ui,sans-serif}
+  .toc strong{display:block;margin-bottom:1.4em;font:600 12px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--rule)}
+  .toc li{margin:0}
+  .toc a{display:block;margin-left:-1px;border-left:1px solid transparent;padding:.26em 0 .26em 12px;color:#52656a;text-decoration:none}
+  .toc .sub a{padding-left:24px;font-size:12px}
+  .toc a:hover{color:var(--ink)}
+  .toc a[aria-current]{border-left-color:var(--accent);color:var(--ink)}
+}
+@media(max-width:740px){
+  main{padding:36px 12px 70px}
+  h1:before{font-size:11px;margin-bottom:1.4em}
+  h1+p{font-size:1.1em}
+}
+
+.film{margin:clamp(26px,3.2vw,45px) auto;border-radius:15px;overflow:hidden;background:#f0f2ed;box-shadow:0 0 0 1px #192f381a,0 8px 22px #192f3808}
+.film video{display:block;width:100%;border-radius:0;background:#192f38;cursor:pointer}
+.film figcaption{display:flex;align-items:center;gap:16px;padding:10px 15px;font:600 14px/1.3 system-ui,sans-serif}
+.film button{color:var(--ink);background:none;border:0;border-radius:50%;cursor:pointer;padding:7px;width:34px;height:34px;flex:none}
+.film button:hover{background:#dde7e2}
+.film svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.film .play{background:var(--accent);color:white}
+.film .play:hover{background:#125251}
+.film .play svg{fill:currentColor;stroke:none}
+.film:not(.playing) .play path+path,.film.playing .play path:first-child{display:none}
+.film input{flex:1;min-width:0;margin:0 4px;height:30px;appearance:none;background:linear-gradient(to right,var(--accent) var(--played,0%),#c8d5d0 var(--played,0%)) center/100% 4px no-repeat;cursor:pointer;accent-color:var(--accent)}
+.film input::-webkit-slider-thumb{appearance:none;width:12px;height:12px;background:var(--accent);border-radius:50%}
+.film input::-moz-range-thumb{width:12px;height:12px;background:var(--accent);border:none;border-radius:50%}
+.film .time{font:12px ui-monospace,Menlo,monospace;color:#415960;white-space:pre}
+body:has(.film.expanded){overflow:hidden}
+.film.expanded{position:fixed;inset:0;z-index:5;margin:0}
+.film:is(:fullscreen,.expanded){display:flex;flex-direction:column;justify-content:center;background:#101c22;border-radius:0}
+.film:is(:fullscreen,.expanded) video{min-height:0;flex:1;object-fit:contain;background:none}
+.film:is(:fullscreen,.expanded) figcaption{background:#f0f2ed}
+@media(max-width:640px){
+  .film figcaption{gap:9px;padding:8px 9px}
+  .film figcaption span:first-of-type{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .film .time{font-size:11px}
+}
+
+/* Layouts for figures. Each is a <figure> with a <figcaption>; see blog/README.md.
+   A caption can carry data-hint="…" to tell narrow screens that the figure scrolls. */
+.fig-no{margin-right:.7em;font:600 12px ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.06em;color:#007574;white-space:nowrap}
+figcaption[data-hint]:after,.tabs figcaption:after{display:none;margin-top:5px;color:#52616a;font:12px system-ui,sans-serif}
+figcaption[data-hint]:after{content:attr(data-hint)}
+
+/* .diagram: one wide image that scrolls sideways when the screen is narrower than --min.
+   Add .compact to keep it to the width of the text. */
+.diagram{container:diagram / inline-size;margin:clamp(26px,3.2vw,45px) auto;border-block:1px solid var(--rule);padding:14px 0}
+.diagram figcaption{margin-bottom:12px;font:600 15px/1.4 system-ui,sans-serif}
+.diagram>div{overflow-x:auto}
+.diagram img{display:block;width:100%;min-width:var(--min,930px)}
+.diagram.compact{max-width:var(--text)}
+.diagram.compact img{min-width:var(--min,600px)}
+
+/* .image-grid: rows of images under column headings, with a label column on the left.
+   Set --cols on the .grid to the number of image columns. Add .narrow for the width of
+   the text, or .wide (with the grid inside a .scroll) for many columns. */
+.image-grid,.tabs{max-width:940px;margin:clamp(26px,3.2vw,45px) auto;border-block:1px solid var(--rule);padding:15px 0;font:14px/1.4 system-ui,sans-serif}
+.image-grid figcaption,.tabs figcaption{font-size:15px;font-weight:600}
+.image-grid figcaption span{display:block;margin-top:5px;color:#415960;font-size:14px;font-weight:400}
+.image-grid .grid{display:grid;grid-template-columns:var(--label,126px) repeat(var(--cols,4),minmax(0,1fr));align-items:center;gap:var(--gap,12px);text-align:center;margin-top:18px}
+.image-grid.narrow{max-width:var(--text)}
+.image-grid .first-col{grid-column:2}
+.image-grid .grid img{display:block;width:100%}
+.image-grid .row-label{text-align:left}
+.image-grid.wide{max-width:var(--wide)}
+.image-grid .scroll{overflow-x:auto}
+.image-grid.wide .grid{--label:104px;--gap:10px;min-width:820px}
+
+/* .tabs: radio buttons that switch between images, e.g. charts of different measures. */
+.tabs>div{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.tabs input{position:absolute;opacity:0;width:1px;height:1px}
+.tabs label{padding:6px 12px;border-radius:6px;cursor:pointer}
+.tabs input:focus-visible+label{outline:2px solid var(--accent);outline-offset:1px}
+.tabs input:checked+label{background:var(--ink);color:white}
+.tabs label+div{display:none;order:1;flex-basis:100%;overflow:auto;margin-top:6px}
+.tabs input:checked+label+div{display:block}
+.tabs img{display:block;width:100%;min-width:640px}
+.tabs>div[role=region]{display:block;overflow-x:auto}
+.tabs figcaption:after{content:"Scroll across to see the whole chart →"}
+
+@container diagram (width < 1040px){
+  .diagram figcaption[data-hint]:after{display:block}
+}
+@media(max-width:900px){
+  .image-grid.wide figcaption[data-hint]:after{display:block}
+}
+@media(max-width:760px){
+  .image-grid .grid{font-size:12px}
+  .image-grid:not(.wide) .grid{grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:6px}
+  .image-grid:not(.wide) .first-col{grid-column:1}
+  .image-grid:not(.wide) .row-label{grid-column:1/-1;margin-top:8px}
+  .tabs label{font-size:12px;flex:auto;text-align:center;padding:8px 4px}
+}
+@media(max-width:670px){
+  .tabs figcaption:after{display:block}
+}
+/* .tok: a small glyph in running text. */
+.tok{display:inline-block;width:.8em;height:.8em;vertical-align:-.06em;margin:0 .1em}
+
+/* Styles for this post only. The build appends this file after article.css. */
+:root{--kicker:'Geometry and learning'}
+</style>
+</head>
+<body>
+<nav class="toc" aria-label="Contents">
+<strong>Contents</strong>
+<ol>
+<li><a href="#the-inverse-problem-of-vision">The inverse problem of vision</a></li>
+<li><a href="#the-geometry-of-cameras">The geometry of cameras</a></li>
+<li><a href="#recovering-geometry-from-multiple-views">Recovering geometry from multiple views</a></li>
+<li><a href="#structure-from-motion-as-an-optimization-problem">Structure from Motion as an optimization problem</a></li>
+<li><a href="#learning-the-components-of-geometry">Learning the components of geometry</a></li>
+<li><a href="#learning-geometry-directly">Learning geometry directly</a></li>
+<li><a href="#vggt-and-joint-multi-view-inference">VGGT and joint multi-view inference</a></li>
+<li><a href="#vggt-and-geometry-as-a-pretraining-objective">VGGT-Ω and geometry as a pretraining objective</a></li>
+<li><a href="#where-did-the-geometry-go">Where did the geometry go?</a></li>
+</ol>
+</nav>
+<main>
+<article>
+<h1 id="from-projective-geometry-to-vggt">From Projective Geometry to VGGT</h1>
+<p>How much of the 3D world can we recover from images, and how much of that
+recovery can a transformer learn? A drone flies around a building and a chimney
+hides a roof corner. We follow that corner through each stage of
+reconstruction.</p>
+<h2 id="the-inverse-problem-of-vision">The inverse problem of vision</h2>
+<p>What can a single pixel tell us about the roof?</p>
+<h2 id="the-geometry-of-cameras">The geometry of cameras</h2>
+<p>How does a point on the roof become a pixel?</p>
+<h2 id="recovering-geometry-from-multiple-views">Recovering geometry from multiple views</h2>
+<p>What does a second image buy us?</p>
+<h2 id="structure-from-motion-as-an-optimization-problem">Structure from Motion as an optimization problem</h2>
+<p>What if we also have to recover the drone's path?</p>
+<h2 id="learning-the-components-of-geometry">Learning the components of geometry</h2>
+<p>How do we recognize the same corner after it disappears?</p>
+<h2 id="learning-geometry-directly">Learning geometry directly</h2>
+<p>Could a network predict where the corner is in 3D?</p>
+<h2 id="vggt-and-joint-multi-view-inference">VGGT and joint multi-view inference</h2>
+<p>What changes when every view can inform every other view?</p>
+<h2 id="vggt-and-geometry-as-a-pretraining-objective">VGGT-Ω and geometry as a pretraining objective</h2>
+<p>What does a reconstruction network learn that another model can use?</p>
+<h2 id="where-did-the-geometry-go">Where did the geometry go?</h2>
+<p>Two versions of the same flight, to test what the model can distinguish.</p>
+
+</article>
+</main>
+<script>(()=>{
+const links=[...document.querySelectorAll('.toc a')]
+const heads=links.map(a=>document.getElementById(decodeURIComponent(a.hash.slice(1))))
+const nav=document.querySelector('.toc')
+let queued=false,shown=-1
+function mark(){
+  queued=false
+  let current=-1
+  heads.forEach((h,i)=>{if(h&&h.getBoundingClientRect().top<=innerHeight/3)current=i})
+  // A short final section never reaches the upper third.
+  if(scrollY>0&&innerHeight+scrollY>=document.documentElement.scrollHeight-2)current=links.length-1
+  links.forEach((a,i)=>i===current?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))
+  if(current===shown)return
+  shown=current
+  const a=links[current]
+  if(!a){nav.scrollTop=0;return}
+  const top=a.offsetTop,bottom=top+a.offsetHeight
+  if(top<nav.scrollTop)nav.scrollTop=top-24
+  else if(bottom>nav.scrollTop+nav.clientHeight)nav.scrollTop=bottom-nav.clientHeight+24
+}
+function queue(){if(!queued){queued=true;requestAnimationFrame(mark)}}
+addEventListener('scroll',queue,{passive:true})
+addEventListener('resize',queue)
+mark()
+})()</script>
+
+
+</body>
+</html>
